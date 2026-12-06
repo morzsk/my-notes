@@ -6,7 +6,13 @@ if [[ -z ${QUARTZ_SOURCE:-} ]]; then
   exec nix develop "$root" --command bash "$root/scripts/build-quartz.sh" "$@"
 fi
 vault=$(cd "${NOTES_VAULT:-$root/../my-notes}" && pwd)
-[[ -f "$vault/Notes/index.md" ]] || { echo "Missing $vault/Notes/index.md" >&2; exit 1; }
+notes="$vault/Notes"
+resources="$vault/Resources"
+if [[ ! -d "$notes" && -d "$vault/src" ]]; then
+  notes="$vault/src"
+  resources="$vault/resources"
+fi
+[[ -f "$notes/index.md" ]] || { echo "Missing $notes/index.md" >&2; exit 1; }
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -17,12 +23,12 @@ mkdir -p plugins content/Resources
 cp -R "$root/plugins/excalidraw" plugins/obsidian-plugin-excalidraw
 cp "$root/config/quartz.config.yaml" .
 # Stage publishable notes, respecting the vault's intended Solutions exclusion.
-for entry in "$vault"/Notes/*; do
+for entry in "$notes"/*; do
   [[ ${entry##*/} == Solutions ]] || cp -pR "$entry" content/
 done
 for assets in Images Exports; do
-  if [[ -d "$vault/Resources/$assets" ]]; then
-    cp -pR "$vault/Resources/$assets" content/Resources/
+  if [[ -d "$resources/$assets" ]]; then
+    cp -pR "$resources/$assets" content/Resources/
   fi
 done
 npm ci --no-audit --no-fund
