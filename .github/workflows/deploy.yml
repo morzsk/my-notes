@@ -1,0 +1,52 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out notes vault
+        uses: actions/checkout@v4
+        with:
+          repository: morzsk/my-vault
+          path: vault
+          token: ${{ secrets.VAULT_READ_TOKEN || github.token }}
+
+      - uses: cachix/install-nix-action@v31
+
+      - name: Build
+        env:
+          NOTES_VAULT: ${{ github.workspace }}/vault
+        run: scripts/build-quartz.sh
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
