@@ -21,18 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check out notes vault
-        uses: actions/checkout@v4
-        with:
-          repository: morzsk/my-vault
-          path: vault
-          token: ${{ secrets.VAULT_READ_TOKEN || github.token }}
-
       - uses: cachix/install-nix-action@v31
 
       - name: Build
         env:
           NOTES_VAULT: ${{ github.workspace }}/vault
+          GH_TOKEN: ${{ secrets.VAULT_READ_TOKEN || github.token }}
         run: scripts/build-quartz.sh
 
       - uses: actions/configure-pages@v5

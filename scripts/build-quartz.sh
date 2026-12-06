@@ -5,6 +5,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 if [[ -z ${QUARTZ_SOURCE:-} ]]; then
   exec nix develop "$root" --command bash "$root/scripts/build-quartz.sh" "$@"
 fi
+"$root/scripts/pull-notes.sh"
+unset GH_TOKEN
 vault=$(cd "${NOTES_VAULT:-$root/../my-notes}" && pwd)
 notes="$vault/Notes"
 resources="$vault/Resources"
