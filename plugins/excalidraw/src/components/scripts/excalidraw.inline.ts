@@ -129,7 +129,12 @@ function initPanZoom(page) {
   function handleWheel(e) {
     e.preventDefault();
     var delta = e.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP;
-    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom + delta));
+    const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom + delta));
+    const bounds = svg.getBoundingClientRect();
+    const ratio = nextZoom / zoom;
+    panX += (e.clientX - bounds.left) * (1 - ratio);
+    panY += (e.clientY - bounds.top) * (1 - ratio);
+    zoom = nextZoom;
     applyTransform();
   }
 
